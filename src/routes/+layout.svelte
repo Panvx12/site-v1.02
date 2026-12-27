@@ -8,14 +8,12 @@
 
 	let { children } = $props();
 
-	// Refreshing the page always starts from the very top.
+	// Refreshing or navigating always jumps straight to the top without smooth scrolling.
 	afterNavigate(() => {
-        requestAnimationFrame(() => {
-            window.scrollTo(0, 0);
-            document.documentElement.scrollTop = 0;
-            document.body.scrollTop = 0;
-        });
-    });
+		window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+		document.documentElement.scrollTop = 0;
+		document.body.scrollTop = 0;
+	});
 </script>
 
 <svelte:head>
@@ -34,11 +32,16 @@
 </main>
 
 <style>
+	main {
+		width: 100%;
+		max-width: 100%;
+		overflow-x: clip;
+	}
 	.marqueeCombineNav {
 		position: sticky;
 		margin: auto;
-		width: min(var(--initContentWidth),var(--maxContentWidth));
-        top: 0;
-        z-index: var(--zLargestIndex);
+		width: min(var(--initContentWidth), var(--maxContentWidth));
+		top: 0;
+		z-index: var(--zLargestIndex);
 	}
 </style>

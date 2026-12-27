@@ -16,43 +16,58 @@
                 <span>{@html item}</span>
             {/each}
         </div>
+        <div class="content" aria-hidden="true">
+            {#each items as item}
+                <span>{@html item}</span>
+            {/each}
+        </div>
     </div>
 </section>
 
 <style>
     .marquee {
         width: min(var(--initContentWidth), var(--maxContentWidth));
-        height: 30px;
+        height: 32px;
         display: flex;
         align-items: center;
         border-width: 0;
-        background: linear-gradient(180deg, #fffffff0, #f8fafec7);
-        backdrop-filter: blur(15px);
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
         white-space: nowrap;
         overflow: hidden;
     }
     .marquee-track {
-        display: inline-flex;
-        transform: translateX(100%);
-        animation: seamless-marquee 60s linear infinite;
+        display: flex;
+        width: max-content;
+        animation: seamless-marquee 32s linear infinite;
+    }
+    .marquee:hover .marquee-track {
+        animation-play-state: paused;
     }
     .content {
         height: 100%;
         display: flex;
         align-items: center;
-        gap: 2rem;
-        font-size: 0.8rem;
-        letter-spacing: 0.15em;
+        gap: 2.5rem;
+        padding-right: 2.5rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
     }
     .marquee .content span {
         color: var(--silver);
+        transition: color 0.2s ease;
+    }
+    .marquee:hover .content span {
+        color: var(--textSecondary);
     }
     @keyframes seamless-marquee {
         0% {
-            transform: translateX(100%);
+            transform: translateX(0);
         }
         100% {
-            transform: translateX(-100%);
+            transform: translateX(-50%);
         }
     }
 </style>

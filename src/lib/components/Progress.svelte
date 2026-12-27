@@ -29,25 +29,36 @@
 	.progress-section {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 12px;
+		gap: 18px;
 	}
 
 	.progress-card {
 		width: 100%;
 		box-sizing: border-box;
-		border: 1px solid #e0e0e0;
-		padding: 20px;
-		background-color: #fff;
+		border: 1px solid var(--borderColor);
+		border-radius: var(--radiusLg);
+		padding: 24px;
+		background-color: var(--surfaceColor);
+		box-shadow: var(--shadowSm);
 		display: flex;
 		flex-direction: column;
-		gap: 12px;
+		gap: 14px;
 		overflow: hidden;
+		transition:
+			transform 0.3s var(--easeOut),
+			box-shadow 0.3s var(--easeOut),
+			border-color 0.3s ease;
+	}
+
+	.progress-card:hover {
+		border-color: #cbd5e1;
+		box-shadow: var(--shadowHover);
 	}
 
 	.card-header {
 		display: flex;
 		justify-content: space-between;
-		align-items: flex-start;
+		align-items: center;
 		gap: 12px;
 		width: 100%;
 		box-sizing: border-box;
@@ -55,34 +66,33 @@
 
 	.title {
 		margin: 0;
-		font-size: 1.35rem;
-		color: #1a1a1a;
+		font-size: 1.3rem;
+		font-weight: 700;
+		color: var(--textPrimary);
 		flex: 1;
 		min-width: 0;
-
-		word-break: break-all;
 		overflow-wrap: break-word;
 	}
 
 	.badge {
-		font-size: 0.8rem;
-		padding: 4px 12px;
+		font-size: 0.78rem;
+		padding: 5px 12px;
 		border-radius: 999px;
 		font-weight: 600;
-		background-color: #e3f2fd;
-		color: #1976d2;
+		letter-spacing: 0.02em;
+		background-color: var(--accentSoft);
+		color: var(--accent);
 		white-space: nowrap;
 		flex-shrink: 0;
 	}
 
 	.description {
 		margin: 0;
-		color: #555;
-		font-size: 0.95rem;
-		line-height: 1.5;
+		color: var(--silver);
+		font-size: 0.94rem;
+		line-height: 1.6;
 		width: 100%;
 		box-sizing: border-box;
-		word-break: break-all;
 		overflow-wrap: break-word;
 	}
 
@@ -94,39 +104,49 @@
 	}
 
 	.tag {
-		background-color: #f5f5f5;
-		color: #333;
-		font-size: 0.8rem;
-		padding: 4px 8px;
-		border-radius: 4px;
-		border: 1px solid #e0e0e0;
+		background-color: #f1f5f9;
+		color: var(--textSecondary);
+		font-size: 0.78rem;
+		font-weight: 500;
+		padding: 4px 10px;
+		border-radius: 999px;
+		border: 1px solid var(--borderColor);
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease;
 	}
 
 	.tag:hover {
 		cursor: pointer;
-		background-color: #e0e0e0;
+		background-color: var(--accentSoft);
+		border-color: rgba(37, 99, 235, 0.3);
+		color: var(--accent);
 	}
 
 	.progress-bar-container {
 		width: 100%;
 		height: 8px;
-		background-color: #eee;
+		background-color: #e2e8f0;
 		border-radius: 999px;
 		overflow: hidden;
-		margin-top: 4px;
+		margin-top: auto;
 	}
 
 	.progress-bar {
 		height: 100%;
-		background: #00f2fe;
-		box-shadow: 0 0 5px #00f2fe;
+		background: linear-gradient(90deg, #60a5fa, #2563eb, #0ea5e9);
 		border-radius: 999px;
-		transition: width 0.4s ease;
+		transition: width 0.6s var(--easeOut);
 	}
+
 	@media (max-width: 1100px) {
 		.progress-section {
 			display: flex;
 			flex-direction: column;
+		}
+		.progress-card {
+			padding: 20px;
 		}
 	}
 </style>

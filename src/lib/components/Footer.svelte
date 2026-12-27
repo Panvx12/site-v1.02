@@ -7,16 +7,24 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        margin-top: 70px;
+        margin-top: 84px;
+        padding: 24px 16px;
         width: 100%;
-        height: 50px;
-        border-top: 1px solid silver;
-        font-size: 1rem;
+        border-top: 1px solid var(--borderColor);
+        color: var(--silver);
+        font-size: 0.85rem;
+        letter-spacing: 0.06em;
+        background: rgba(255, 255, 255, 0.6);
+    }
+    .footer p {
+        margin: 0;
+        text-align: center;
     }
     @media (max-width: 1100px) {
         .footer {
-            height: 40px;
-            font-size: 0.6rem;
+            margin-top: 56px;
+            padding: 18px 12px;
+            font-size: 0.72rem;
         }
     }
 </style>

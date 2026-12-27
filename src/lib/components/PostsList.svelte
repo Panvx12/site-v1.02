@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { sortPosts, type PostSummary } from '#lib/utils/posts';
 
 	interface PostFile {
 		metadata?: {
@@ -8,20 +9,13 @@
 			tags?: string[];
 		};
 	}
-	interface PostItem {
-		slug: string;
-		pathSegments: string[];
-		title: string;
-		date: string;
-		tags: string[];
-	}
 
 	// all posts data
 	const postFiles = import.meta.glob('#lib/posts/**/*.md', { eager: true }) as Record<
 		string,
 		PostFile
 	>;
-	const posts: PostItem[] = Object.entries(postFiles).map(([path, file]) => {
+	const posts: PostSummary[] = Object.entries(postFiles).map(([path, file]) => {
 		const relativePath = path.split('posts/')[1] || '';
 		const slug = relativePath.replace('.md', '');
 		const pathSegments = slug.split('/');
@@ -40,60 +34,10 @@
 	// state for selected tag and filtered posts
 	let selectedTag = $state<string | null>(null);
 
-	// derived state to get the latest date for each folder
-	const folderLatestDateMap = $derived(() => {
-		const map = new Map<string, number>();
-		for (const post of posts) {
-			if (post.pathSegments.length > 1) {
-				const folderName = post.pathSegments[0];
-				const time = post.date ? new Date(post.date).getTime() || 0 : 0;
-				const existingTime = map.get(folderName) || 0;
-				if (time > existingTime) {
-					map.set(folderName, time);
-				}
-			}
-		}
-		return map;
-	});
-
 	let filteredPosts = $derived(
-		[
-			...(selectedTag ? posts.filter((post) => post.tags.includes(selectedTag as string)) : posts)
-		].sort((a, b) => {
-			const isRootA = a.pathSegments.length === 1;
-			const isRootB = b.pathSegments.length === 1;
-			const folderA = isRootA ? '' : a.pathSegments[0];
-			const folderB = isRootB ? '' : b.pathSegments[0];
-
-			if (folderA !== folderB) {
-				// sort by folder first (if they are in different folders)
-				const timeA = isRootA
-					? a.date
-						? new Date(a.date).getTime() || 0
-						: 0
-					: folderLatestDateMap().get(folderA) || 0;
-				const timeB = isRootB
-					? b.date
-						? new Date(b.date).getTime() || 0
-						: 0
-					: folderLatestDateMap().get(folderB) || 0;
-				return timeB - timeA;
-			}
-
-			// if both are in the same folder, sort by date (newest first) and then by title
-			if (!isRootA && !isRootB) {
-				return a.title.localeCompare(b.title);
-			}
-
-			// if both are in the root directory, sort by date (newest first) and then by title
-			const timeA = a.date ? new Date(a.date).getTime() || 0 : 0;
-			const timeB = b.date ? new Date(b.date).getTime() || 0 : 0;
-			const dateDiff = timeB - timeA;
-			if (dateDiff !== 0) return dateDiff;
-
-			// if both are in the root directory and have the same date, sort by title
-			return a.title.localeCompare(b.title);
-		})
+		sortPosts(
+			selectedTag ? posts.filter((post) => post.tags.includes(selectedTag as string)) : posts
+		)
 	);
 
 	let fileTree = $derived(getFileTree(filteredPosts));
@@ -101,7 +45,7 @@
 	let openFolders = $state<Record<string, boolean>>({});
 
 	// helper function to build a nested file tree structure from the flat list of posts
-	function getFileTree(postList: PostItem[]) {
+	function getFileTree(postList: PostSummary[]) {
 		const tree: Record<string, any> = {};
 		postList.forEach((post) => {
 			let current = tree;
@@ -135,7 +79,7 @@
 					<button type="button" class="folder-header" onclick={() => toggleFolder(fullPath)}>
 						<span class="icon">{openFolders[fullPath] ? '📂' : '📁'}</span>
 						<span class="name">{name}</span>
-						<span class="arrow">{openFolders[fullPath] ? '▼' : '▶'}</span>
+						<span class="arrow" class:open={openFolders[fullPath]}>▶</span>
 					</button>
 
 					{#if openFolders[fullPath]}
@@ -162,23 +106,26 @@
 	<div class="explorer-sidebar">
 		{@render renderTree(fileTree)}
 	</div>
-	<div>
-		<button
-			class="tag-btn"
-			class:active={selectedTag === null}
-			onclick={() => (selectedTag = null)}
-		>
-			ALL ({posts.length})
-		</button>
-		{#each allTags as tag}
+	<div class="tag-panel">
+		<p class="tag-heading">// TAGS</p>
+		<div class="tag-list">
 			<button
 				class="tag-btn"
-				class:active={selectedTag === tag}
-				onclick={() => (selectedTag = tag)}
+				class:active={selectedTag === null}
+				onclick={() => (selectedTag = null)}
 			>
-				{tag}
+				ALL ({posts.length})
 			</button>
-		{/each}
+			{#each allTags as tag}
+				<button
+					class="tag-btn"
+					class:active={selectedTag === tag}
+					onclick={() => (selectedTag = tag)}
+				>
+					{tag}
+				</button>
+			{/each}
+		</div>
 	</div>
 </section>
 
@@ -186,45 +133,72 @@
 	.posts-container {
 		width: 100%;
 		margin: 10px auto;
-		font-family:
-			system-ui,
-			-apple-system,
-			sans-serif;
 		display: grid;
-		grid-template-columns: 70% 30%;
-		gap: 20px;
+		grid-template-columns: 1fr 280px;
+		gap: 24px;
+		align-items: start;
 	}
 
-	.tag-btn {
-		border: none;
-		background: none;
-		padding: 0 5px;
-		font: inherit;
-		font-size: 0.9rem;
+	.tag-panel {
+		background: var(--surfaceColor);
+		border: 1px solid var(--borderColor);
+		border-radius: var(--radiusLg);
+		padding: 20px;
+		box-shadow: var(--shadowSm);
+	}
+	.tag-heading {
+		margin: 0 0 12px 0;
 		color: var(--silver);
+		font-size: 0.78rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+	}
+	.tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.tag-btn {
+		border: 1px solid var(--borderColor);
+		background: #f8fafc;
+		padding: 5px 12px;
+		border-radius: 999px;
+		font: inherit;
+		font-size: 0.84rem;
+		font-weight: 500;
+		color: var(--textSecondary);
 		cursor: pointer;
-		text-decoration: none;
-		display: inline;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			transform 0.2s var(--easeOut);
 	}
 	.tag-btn:hover {
-		color: black;
+		background: var(--accentSoft);
+		border-color: rgba(37, 99, 235, 0.35);
+		color: var(--accent);
 	}
 	.tag-btn.active {
-		color: black;
-		background: none;
-		text-decoration: underline;
+		color: #ffffff;
+		background: var(--accent);
+		border-color: var(--accent);
 	}
 
 	.explorer-sidebar {
 		height: fit-content;
-		background: #f8f9fa;
-		border: 1px solid #e1e4e8;
-		padding: 10px;
+		min-width: 0;
+		max-width: 100%;
+		background: var(--surfaceColor);
+		border: 1px solid var(--borderColor);
+		border-radius: var(--radiusLg);
+		padding: 16px;
+		box-shadow: var(--shadowSm);
 	}
 	.file-tree-list {
 		list-style: none;
-		padding-left: 15px;
-		margin: 0.2rem 0;
+		padding-left: 18px;
+		margin: 0.25rem 0;
 	}
 
 	/* Disable indentation for the top-level `file-tree-list` */
@@ -244,49 +218,64 @@
 		border: none;
 		font: inherit;
 		text-align: left;
-		gap: 6px;
+		gap: 8px;
 		cursor: pointer;
-		padding: 6px 8px;
-		border-radius: 4px;
+		padding: 9px 12px;
+		border-radius: var(--radiusSm);
 		user-select: none;
-		font-weight: 500;
-		color: #24292e;
+		font-weight: 600;
+		color: var(--textPrimary);
+		transition: background-color 0.2s ease, transform 0.2s var(--easeOut);
 	}
 
 	.folder-header:hover {
-		background: #e1e4e8;
+		background: #f1f5f9;
 	}
 
 	.arrow {
-		font-size: 0.7rem;
+		font-size: 0.65rem;
+		color: var(--silver);
 		margin-left: auto;
+		transition: transform 0.25s var(--easeOut);
+	}
+	.arrow.open {
+		transform: rotate(90deg);
 	}
 
 	.file-link {
 		display: flex;
 		align-items: center;
-		gap: 6px;
-		padding: 6px 8px;
-		border-radius: 4px;
-		color: black;
+		gap: 8px;
+		padding: 9px 12px;
+		border-radius: var(--radiusSm);
+		color: var(--textSecondary);
 		text-decoration: none;
-		font-size: 0.95rem;
+		font-size: 0.94rem;
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease,
+			transform 0.2s var(--easeOut);
 	}
 
 	.file-link:hover {
-		background: #e1e4e8;
+		background: var(--accentSoft);
+		color: var(--accent);
 	}
 
 	.date {
 		margin-left: auto;
 		font-size: 0.8rem;
-		color: #6a737d;
+		color: var(--silver);
+		font-variant-numeric: tabular-nums;
 	}
 	@media (max-width: 1100px) {
 		.posts-container {
 			width: 100%;
-			grid-template-columns: none;
-			gap: 10px;
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+		.tag-panel {
+			order: -1;
 		}
 	}
 </style>
