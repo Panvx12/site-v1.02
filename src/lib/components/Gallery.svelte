@@ -201,6 +201,7 @@
 								alt={item.description || item.id}
 								loading="lazy"
 								decoding="async"
+								draggable="false"
 								onload={updateOverflow}
 							/>
 						</div>
@@ -245,7 +246,7 @@
 				✕
 			</button>
 			<div class="lightbox-image-wrap">
-				<img src={activeItem.image} alt={activeItem.description || activeItem.id} />
+				<img src={activeItem.image} alt={activeItem.description || activeItem.id} draggable="false" />
 			</div>
 			<div class="lightbox-info">
 				{#if activeItem.author}
@@ -361,6 +362,8 @@
 		break-inside: avoid;
 		page-break-inside: avoid;
 		cursor: pointer;
+		-webkit-user-select: none;
+		user-select: none;
 		transition:
 			box-shadow 0.3s var(--easeOut),
 			border-color 0.3s ease;
@@ -386,6 +389,8 @@
 		max-height: 360px;
 		width: auto;
 		height: auto;
+		-webkit-user-drag: none;
+		-webkit-touch-callout: none;
 	}
 
 	.info-field {
@@ -495,6 +500,8 @@
 		min-height: 360px;
 		max-height: 86vh;
 		overflow: hidden;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 	.lightbox-image-wrap img {
@@ -504,6 +511,8 @@
 		width: auto;
 		height: auto;
 		object-fit: contain;
+		-webkit-user-drag: none;
+		-webkit-touch-callout: none;
 	}
 
 	.lightbox-info {
