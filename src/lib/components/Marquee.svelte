@@ -9,20 +9,20 @@
 	import items from '#lib/dataset/marquee.json';
 </script>
 
-<section class="marquee">
+<div class="marquee">
     <div class="marquee-track">
         <div class="content">
-            {#each items as item}
+            {#each items as item (item)}
                 <span>{item}</span>
             {/each}
         </div>
         <div class="content" aria-hidden="true">
-            {#each items as item}
+            {#each items as item (item)}
                 <span>{item}</span>
             {/each}
         </div>
     </div>
-</section>
+</div>
 
 <style>
     .marquee {

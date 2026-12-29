@@ -9,7 +9,7 @@ typedef struct {
     char role[20];
 } Profile;
 int main() {
-    Profile me = {"WAFFLE","STUDENT @ NFUEE"}
+    Profile me = {"WAFFLE","STUDENT @ NFUEE"};
     printf("%s %s", me.name, me.role);
     return 0;
 }`;
