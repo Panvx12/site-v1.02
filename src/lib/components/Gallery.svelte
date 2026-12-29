@@ -364,6 +364,9 @@
 		cursor: pointer;
 		-webkit-user-select: none;
 		user-select: none;
+		-webkit-touch-callout: none;
+		-webkit-tap-highlight-color: transparent;
+		touch-action: manipulation;
 		transition:
 			box-shadow 0.3s var(--easeOut),
 			border-color 0.3s ease;
@@ -389,8 +392,12 @@
 		max-height: 360px;
 		width: auto;
 		height: auto;
+		pointer-events: none;
+		-webkit-user-select: none;
+		user-select: none;
 		-webkit-user-drag: none;
 		-webkit-touch-callout: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.info-field {
@@ -502,6 +509,8 @@
 		overflow: hidden;
 		-webkit-user-select: none;
 		user-select: none;
+		-webkit-touch-callout: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.lightbox-image-wrap img {
@@ -511,8 +520,11 @@
 		width: auto;
 		height: auto;
 		object-fit: contain;
+		-webkit-user-select: none;
+		user-select: none;
 		-webkit-user-drag: none;
 		-webkit-touch-callout: none;
+		-webkit-tap-highlight-color: transparent;
 	}
 
 	.lightbox-info {
