@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import Logo from '#lib/assets/logo1.webp';
-	import cover2 from '#lib/assets/cover2.webp';
-	import cover3 from '#lib/assets/cover3.webp';
+	import Logo from '#lib/assets/logo.webp';
+	import bannerDesktop from '#lib/assets/banner-desktop.webp';
+	import bannerMobile from '#lib/assets/banner-mobile.webp';
 	import avatar from '#lib/assets/avatar.webp';
-
-	const postModules = import.meta.glob('#lib/posts/**/*.md');
 
 	let progress = $state(0);
 	let hiding = $state(false);
@@ -22,11 +20,10 @@
 
 	onMount(() => {
 		let cancelled = false;
+		const isMobile = window.matchMedia('(max-width: 768px)').matches;
 		const loaders: Array<() => Promise<unknown>> = [
-			() => preloadImage(cover2),
-			() => preloadImage(cover3),
-			() => preloadImage(avatar),
-			...Object.values(postModules)
+			() => preloadImage(isMobile ? bannerMobile : bannerDesktop),
+			() => preloadImage(avatar)
 		];
 
 		const total = loaders.length;

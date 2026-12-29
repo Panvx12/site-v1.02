@@ -1,0 +1,118 @@
+/*
+	initContentWidth is the area that initial content cover
+	maxContentWidth is largest area that content can cover
+*/
+:root {
+	--backgroundColor: #f8fafc;
+	--surfaceColor: #ffffff;
+	--surfaceGlass: rgba(255, 255, 255, 0.78);
+	--textPrimary: #0f172a;
+	--textSecondary: #334155;
+	--silver: #64748b;
+	--borderColor: #e2e8f0;
+	--borderSubtle: rgba(148, 163, 184, 0.28);
+	--accent: #2563eb;
+	--accentSoft: #eff6ff;
+	--accentMuted: rgba(37, 99, 235, 0.55);
+	--linkHoverColor: #2563eb;
+	--radiusSm: 8px;
+	--radiusMd: 14px;
+	--radiusLg: 18px;
+	--shadowSm: 0 2px 8px rgba(15, 23, 42, 0.04);
+	--shadowMd: 0 10px 30px -10px rgba(15, 23, 42, 0.09);
+	--shadowHover: 0 16px 36px -12px rgba(37, 99, 235, 0.14);
+	--easeOut: cubic-bezier(0.22, 1, 0.36, 1);
+	--zLargestIndex: 999;
+	--initContentWidth: 100%;
+	--maxContentWidth: 1400px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+::selection {
+	background: rgba(37, 99, 235, 0.16);
+	color: #0f172a;
+}
+
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #cbd5e1;
+	border-radius: 999px;
+	transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #64748b;
+}
+
+::-webkit-scrollbar-track {
+	background: #f1f5f9;
+}
+
+html,
+body {
+	margin: 0;
+	width: 100%;
+	max-width: 100%;
+	min-height: 100svh;
+	overflow-x: clip;
+	background-color: var(--backgroundColor);
+	color: var(--textPrimary);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	font-family:
+		'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+		'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC',
+		sans-serif;
+}
+
+.reveal {
+	opacity: 0;
+	transition: opacity 0.65s ease;
+	will-change: opacity;
+}
+
+.reveal.visible {
+	opacity: 1;
+}
+
+.corner-card {
+	position: relative;
+}
+
+.corner-card::before {
+	content: '';
+	position: absolute;
+	inset: var(--corner-inset, 6px);
+	pointer-events: none;
+	opacity: var(--corner-opacity, 0.7);
+	transition: opacity 0.3s ease;
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M1 12V7a6 6 0 0 1 6-6h5' stroke='%232563eb' stroke-opacity='0.55' stroke-width='1.75'/%3E%3C/svg%3E") 0 0 / 12px 12px no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M11 12V7a6 6 0 0 0-6-6H0' stroke='%232563eb' stroke-opacity='0.55' stroke-width='1.75'/%3E%3C/svg%3E") 100% 0 / 12px 12px no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M1 0v5a6 6 0 0 0 6 6h5' stroke='%232563eb' stroke-opacity='0.55' stroke-width='1.75'/%3E%3C/svg%3E") 0 100% / 12px 12px no-repeat,
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M11 0v5a6 6 0 0 1-6 6H0' stroke='%232563eb' stroke-opacity='0.55' stroke-width='1.75'/%3E%3C/svg%3E") 100% 100% / 12px 12px no-repeat;
+}
+
+.corner-card:hover::before {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.reveal {
+		opacity: 1;
+		transition: none;
+	}
+}

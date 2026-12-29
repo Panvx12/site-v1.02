@@ -18,8 +18,11 @@ export default defineConfig({
 			extensions: ['.svelte', '.svx', '.md'],
 
 			paths: {
-                base: process.env.NODE_ENV === 'production' ? '/site-v1.01' : ''
-            }
+				base:
+					process.env.NODE_ENV === 'production'
+						? ((process.env.BASE_PATH || '/site-v1.02') as '' | `/${string}`)
+						: ''
+			}
 		})
 	],
 });

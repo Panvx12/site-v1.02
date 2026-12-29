@@ -1,8 +1,9 @@
 <script>
+	import '../app.css';
 	import Loading from '#lib/components/Loading.svelte';
-    import  Navigation  from '#lib/components/Navigation.svelte';
+	import Navigation from '#lib/components/Navigation.svelte';
 	import Marquee from '#lib/components/Marquee.svelte';
-	import icon from '#lib/assets/icon.webp';
+	import icon from '#lib/assets/favicon.webp';
 	
 	import { afterNavigate } from '$app/navigation';
 

@@ -1,5 +1,5 @@
 ---
-title: "第 11 章　Testbench 進階"
+title: "#11 Testbench 進階"
 author: "claude"
 date: "2026.11.08"
 tags: ["verilog","HDVL"]

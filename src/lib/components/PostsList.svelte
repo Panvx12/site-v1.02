@@ -1,142 +1,169 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { sortPosts, type PostSummary } from '#lib/utils/posts';
+	import { getAllPosts, sortPosts, type PostSummary } from '#lib/utils/posts.ts';
 
-	interface PostFile {
-		metadata?: {
-			title?: string;
-			date?: string;
-			tags?: string[];
-		};
-	}
+	let { preview = false }: { preview?: boolean } = $props();
 
-	// all posts data
-	const postFiles = import.meta.glob('#lib/posts/**/*.md', { eager: true }) as Record<
-		string,
-		PostFile
-	>;
-	const posts: PostSummary[] = Object.entries(postFiles).map(([path, file]) => {
-		const relativePath = path.split('posts/')[1] || '';
-		const slug = relativePath.replace('.md', '');
-		const pathSegments = slug.split('/');
-		return {
-			slug,
-			pathSegments,
-			title: file.metadata?.title || pathSegments[pathSegments.length - 1],
-			date: file.metadata?.date || '',
-			tags: file.metadata?.tags || []
-		};
-	});
+	const PREVIEW_LIMIT = 5;
 
-	// get all unique tags from posts and transform to a set
+	const posts: PostSummary[] = getAllPosts();
+
 	const allTags = $derived(Array.from(new Set(posts.flatMap((post) => post.tags))));
 
-	// state for selected tag and filtered posts
 	let selectedTag = $state<string | null>(null);
 
-	let filteredPosts = $derived(
+	const filteredPosts = $derived(
 		sortPosts(
-			selectedTag ? posts.filter((post) => post.tags.includes(selectedTag as string)) : posts
+			!preview && selectedTag ? posts.filter((post) => post.tags.includes(selectedTag as string)) : posts
 		)
 	);
 
-	let fileTree = $derived(getFileTree(filteredPosts));
-	// state for open folders in the file tree
-	let openFolders = $state<Record<string, boolean>>({});
+	type FolderEntry = { kind: 'folder'; path: string; name: string; count: number };
+	type PostEntry = { kind: 'post'; post: PostSummary };
+	type ListEntry = FolderEntry | PostEntry;
 
-	// helper function to build a nested file tree structure from the flat list of posts
-	function getFileTree(postList: PostSummary[]) {
-		const tree: Record<string, any> = {};
-		postList.forEach((post) => {
-			let current = tree;
-			post.pathSegments.forEach((part, index) => {
-				const isFile = index === post.pathSegments.length - 1;
-				if (isFile) {
-					current[part] = { type: 'file', post };
+	const visibleEntries = $derived.by((): ListEntry[] => {
+		const folders = new Map<string, FolderEntry>();
+		const rootPosts: PostEntry[] = [];
+
+		for (const post of filteredPosts) {
+			if (post.pathSegments.length > 1) {
+				const folderName = post.pathSegments[0];
+				const existing = folders.get(folderName);
+				if (existing) {
+					existing.count += 1;
 				} else {
-					current[part] = current[part] || { type: 'folder', children: {} };
-					current = current[part].children;
+					folders.set(folderName, { kind: 'folder', path: folderName, name: folderName, count: 1 });
 				}
-			});
-		});
-		return tree;
-	}
-	// function to toggle the open/closed state of a folder in the file tree
-	function toggleFolder(path: string) {
-		openFolders[path] = !openFolders[path];
-	}
+			} else {
+				rootPosts.push({ kind: 'post', post });
+			}
+		}
+
+		const combined: ListEntry[] = [...folders.values(), ...rootPosts];
+		return preview ? combined.slice(0, PREVIEW_LIMIT) : combined;
+	});
 </script>
 
-<!-- Recursively display the contents of folders and files -->
-{#snippet renderTree(subTree: Record<string, any>, currentPath = '')}
-	<ul class="file-tree-list">
-		{#each Object.entries(subTree) as [name, node]}
-			{@const fullPath = currentPath ? `${currentPath}/${name}` : name}
-
-			<li class="tree-item">
-				{#if node.type === 'folder'}
-					<!-- folders -->
-					<button type="button" class="folder-header" onclick={() => toggleFolder(fullPath)}>
-						<span class="icon">{openFolders[fullPath] ? '📂' : '📁'}</span>
-						<span class="name">{name}</span>
-						<span class="arrow" class:open={openFolders[fullPath]}>▶</span>
-					</button>
-
-					{#if openFolders[fullPath]}
-						<div class="folder-content">
-							{@render renderTree(node.children, fullPath)}
-						</div>
-					{/if}
-				{:else}
-					<!-- files -->
-					<a href={resolve('/posts/[...slug]', { slug: node.post.slug })} class="file-link">
-						<span class="icon">📄</span>
-						<span class="name">{node.post.title}</span>
-						{#if node.post.date}
-							<span class="date">{node.post.date}</span>
+<div class="posts-section">
+	<section class="posts-container" class:is-preview={preview}>
+		<div class="explorer-sidebar">
+			<ul class="file-tree-list">
+				{#each visibleEntries as entry (entry.kind === 'folder' ? entry.path : entry.post.slug)}
+					<li class="tree-item">
+						{#if entry.kind === 'folder'}
+							<a href={resolve('/posts/[...slug]', { slug: entry.path })} class="folder-header">
+								<span class="icon" aria-hidden="true">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+									</svg>
+								</span>
+								<span class="name">{entry.name}</span>
+								<span class="folder-meta">{entry.count} 篇</span>
+								<span class="arrow" aria-hidden="true">→</span>
+							</a>
+						{:else}
+							<a href={resolve('/posts/[...slug]', { slug: entry.post.slug })} class="file-link">
+								<span class="icon" aria-hidden="true">
+									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+										<polyline points="14 2 14 8 20 8" />
+										<line x1="16" y1="13" x2="8" y2="13" />
+										<line x1="16" y1="17" x2="8" y2="17" />
+									</svg>
+								</span>
+								<span class="name">{entry.post.title}</span>
+								{#if entry.post.date}
+									<span class="date">{entry.post.date}</span>
+								{/if}
+							</a>
 						{/if}
-					</a>
-				{/if}
-			</li>
-		{/each}
-	</ul>
-{/snippet}
-
-<section class="posts-container">
-	<div class="explorer-sidebar">
-		{@render renderTree(fileTree)}
-	</div>
-	<div class="tag-panel">
-		<p class="tag-heading">// TAGS</p>
-		<div class="tag-list">
-			<button
-				class="tag-btn"
-				class:active={selectedTag === null}
-				onclick={() => (selectedTag = null)}
-			>
-				ALL ({posts.length})
-			</button>
-			{#each allTags as tag}
-				<button
-					class="tag-btn"
-					class:active={selectedTag === tag}
-					onclick={() => (selectedTag = tag)}
-				>
-					{tag}
-				</button>
-			{/each}
+					</li>
+				{/each}
+			</ul>
 		</div>
-	</div>
-</section>
+
+		{#if !preview}
+			<div class="tag-panel">
+				<p class="tag-heading">// TAGS</p>
+				<div class="tag-list">
+					<button
+						class="tag-btn"
+						class:active={selectedTag === null}
+						onclick={() => (selectedTag = null)}
+					>
+						ALL ({posts.length})
+					</button>
+					{#each allTags as tag}
+						<button
+							class="tag-btn"
+							class:active={selectedTag === tag}
+							onclick={() => (selectedTag = tag)}
+						>
+							{tag}
+						</button>
+					{/each}
+				</div>
+			</div>
+		{/if}
+	</section>
+
+	{#if preview}
+		<div class="posts-actions">
+			<a href={resolve('/posts')} class="all-btn">ALL</a>
+		</div>
+	{/if}
+</div>
 
 <style>
+	.posts-section {
+		width: 100%;
+		min-width: 0;
+	}
+
+	.posts-actions {
+		display: flex;
+		justify-content: center;
+		margin-top: 20px;
+	}
+
+	.all-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 8px 28px;
+		border-radius: 999px;
+		border: 1px solid var(--borderColor);
+		background-color: var(--surfaceColor);
+		color: var(--textSecondary);
+		font-size: 0.88rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		text-decoration: none;
+		box-shadow: var(--shadowSm);
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease;
+	}
+
+	.all-btn:hover {
+		background-color: var(--accentSoft);
+		border-color: rgba(37, 99, 235, 0.35);
+		color: var(--accent);
+	}
+
 	.posts-container {
 		width: 100%;
-		margin: 10px auto;
+		margin: 10px auto 0;
 		display: grid;
 		grid-template-columns: 1fr 280px;
 		gap: 24px;
 		align-items: start;
+	}
+
+	.posts-container.is-preview {
+		grid-template-columns: 1fr;
 	}
 
 	.tag-panel {
@@ -171,8 +198,7 @@
 		transition:
 			background-color 0.2s ease,
 			border-color 0.2s ease,
-			color 0.2s ease,
-			transform 0.2s var(--easeOut);
+			color 0.2s ease;
 	}
 	.tag-btn:hover {
 		background: var(--accentSoft);
@@ -197,13 +223,8 @@
 	}
 	.file-tree-list {
 		list-style: none;
-		padding-left: 18px;
-		margin: 0.25rem 0;
-	}
-
-	/* Disable indentation for the top-level `file-tree-list` */
-	.explorer-sidebar > .file-tree-list {
 		padding-left: 0;
+		margin: 0;
 	}
 
 	.tree-item {
@@ -214,32 +235,52 @@
 		display: flex;
 		align-items: center;
 		width: 100%;
-		background: none;
-		border: none;
-		font: inherit;
-		text-align: left;
 		gap: 8px;
-		cursor: pointer;
-		padding: 9px 12px;
+		padding: 10px 12px;
 		border-radius: var(--radiusSm);
-		user-select: none;
+		text-decoration: none;
 		font-weight: 600;
 		color: var(--textPrimary);
-		transition: background-color 0.2s ease, transform 0.2s var(--easeOut);
+		transition:
+			background-color 0.2s ease,
+			color 0.2s ease;
 	}
 
 	.folder-header:hover {
-		background: #f1f5f9;
+		background: var(--accentSoft);
+		color: var(--accent);
+	}
+
+	.folder-meta {
+		margin-left: auto;
+		font-size: 0.78rem;
+		font-weight: 500;
+		color: var(--silver);
+		font-variant-numeric: tabular-nums;
+		flex-shrink: 0;
+	}
+
+	.icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex-shrink: 0;
+		color: var(--silver);
+		transition: color 0.2s ease;
+	}
+	.folder-header:hover .icon,
+	.file-link:hover .icon {
+		color: var(--accent);
 	}
 
 	.arrow {
-		font-size: 0.65rem;
+		font-size: 0.85rem;
 		color: var(--silver);
-		margin-left: auto;
-		transition: transform 0.25s var(--easeOut);
+		flex-shrink: 0;
+		transition: color 0.2s ease;
 	}
-	.arrow.open {
-		transform: rotate(90deg);
+	.folder-header:hover .arrow {
+		color: var(--accent);
 	}
 
 	.file-link {
@@ -253,8 +294,7 @@
 		font-size: 0.94rem;
 		transition:
 			background-color 0.2s ease,
-			color 0.2s ease,
-			transform 0.2s var(--easeOut);
+			color 0.2s ease;
 	}
 
 	.file-link:hover {
@@ -262,8 +302,14 @@
 		color: var(--accent);
 	}
 
+	.name {
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+
 	.date {
 		margin-left: auto;
+		flex-shrink: 0;
 		font-size: 0.8rem;
 		color: var(--silver);
 		font-variant-numeric: tabular-nums;

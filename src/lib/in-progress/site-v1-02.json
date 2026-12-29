@@ -1,0 +1,32 @@
+{
+	"title": "SITE v1.02",
+	"status": "Develop",
+	"description": "個人網站持續迭代與功能擴充",
+	"tasks": [
+		{
+			"title": "版面與頁面",
+			"subtasks": [
+				{ "title": "首頁 Hero 與個人檔案", "done": true },
+				{ "title": "Gallery 作品集與燈箱", "done": true },
+				{ "title": "Posts 文章、資料夾與系列講義", "done": true },
+				{ "title": "In Progress 進度列表與文件彈窗", "done": true }
+			]
+		},
+		{
+			"title": "效能與架構",
+			"subtasks": [
+				{ "title": "靜態預渲染與建置設定", "done": true },
+				{ "title": "載入優化與元件重構", "done": true },
+				{ "title": "RWD 斷點與細節調整", "done": true }
+			]
+		},
+		{
+			"title": "功能擴充與上線",
+			"subtasks": [
+				{ "title": "擴充性分頁", "done": false },
+				{ "title": "留言系統", "done": false },
+				{ "title": "部署設定更新與上線檢查", "done": true }
+			]
+		}
+	]
+}

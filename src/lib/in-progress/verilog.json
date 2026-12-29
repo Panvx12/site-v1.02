@@ -1,0 +1,87 @@
+{
+	"title": "Verilog",
+	"status": "Learn",
+	"description": "Learning the HDVL",
+	"tasks": [
+		{
+			"title": "學習起點",
+			"subtasks": [
+				{
+					"title": "#0 Verilog 新手學習講義（目錄）",
+					"done": true
+				},
+				{
+					"title": "#1 先備知識：數位邏輯速成",
+					"done": true
+				},
+				{
+					"title": "#2 環境安裝與第一個程式",
+					"done": true
+				},
+				{
+					"title": "#3 第一個電路",
+					"done": true
+				}
+			]
+		},
+		{
+			"title": "語法與組合邏輯",
+			"subtasks": [
+				{
+					"title": "#4 資料型別與向量",
+					"done": true
+				},
+				{
+					"title": "#5 運算子與位元寬度",
+					"done": false
+				},
+				{
+					"title": "#6 用 always 描述組合邏輯",
+					"done": false
+				},
+				{
+					"title": "#7 組合邏輯實作",
+					"done": false
+				}
+			]
+		},
+		{
+			"title": "時序與狀態機",
+			"subtasks": [
+				{
+					"title": "#8 時序邏輯基礎",
+					"done": false
+				},
+				{
+					"title": "#9 時序電路實作",
+					"done": false
+				},
+				{
+					"title": "#10 有限狀態機（FSM）",
+					"done": false
+				}
+			]
+		},
+		{
+			"title": "驗證、階層與專題",
+			"subtasks": [
+				{
+					"title": "#11 Testbench 與模擬驗證",
+					"done": false
+				},
+				{
+					"title": "#12 模組階層與參數化",
+					"done": false
+				},
+				{
+					"title": "#13 可合成寫法與工程實務",
+					"done": false
+				},
+				{
+					"title": "#14 綜合專題：UART 與學習資源",
+					"done": false
+				}
+			]
+		}
+	]
+}

@@ -1,106 +1,54 @@
 <script>
     import Contact from "#lib/dataset/contact.json";
     import avatar from "#lib/assets/avatar.webp";
+
+    const tags = ['STUDENT', 'EE', 'LEARNING', 'CODE'];
+    const profileSnippet = `#include <stdio.h>
+typedef struct {
+    char name[10];
+    char role[20];
+} Profile;
+int main() {
+    Profile me = {"WAFFLE","STUDENT @ NFUEE"}
+    printf("%s %s", me.name, me.role);
+    return 0;
+}`;
 </script>
 
 <section class="profile">
-    <div class="self">
-        <div class="left-up-decoration"></div>
-        <div class="right-up-decoration"></div>
-        <div class="left-down-decoration"></div>
-        <div class="right-down-decoration"></div>
-
-        <img class="avatar" src= {avatar} alt="avatar" />
-        <h1>鬆餅</h1>
+    <div class="self corner-card">
+        <img class="avatar" src={avatar} alt="avatar" width="176" height="176" decoding="async" />
+        <h2>鬆餅</h2>
         <p class="annotation">WAFFLE / PANCAKE</p>
         <p>
             I am a university student from Taiwan, currently studying Electrical Engineering at National Formosa University.
             I have a strong interest in programming and software development.
             I enjoy learning new technologies through hands-on projects and practical experience.
         </p>
-        <span class="tag-box">STUDENT</span>
-        <span class="tag-box">EE</span>
-        <span class="tag-box">LEARNING</span>
-        <span class="tag-box">CODE</span>
+        {#each tags as tag (tag)}
+            <span class="tag-box">{tag}</span>
+        {/each}
     </div>
     <div class="other">
-        <div class="contact">
-
-            <div class="left-up-decoration"></div>
-            <div class="right-up-decoration"></div>
-            <div class="left-down-decoration"></div>
-            <div class="right-down-decoration"></div>
-
-            <h1>CONTACT</h1>
-            {#each Contact as contact}
+        <div class="contact corner-card">
+            <h2>CONTACT</h2>
+            {#each Contact as contact (contact.platform)}
                 <div class="contact-item">
                     <p>{contact.platform}</p>
-                    <a href={contact.link} target="_blank">{contact.username}</a>
+                    <a href={contact.link} target="_blank" rel="noopener noreferrer">{contact.username}</a>
                 </div>
             {/each}
         </div>
-        <div class="code-box">
-            <div class="left-up-decoration"></div>
-            <div class="right-up-decoration"></div>
-            <div class="left-down-decoration"></div>
-            <div class="right-down-decoration"></div>
-
-            <p>#include &lt;stdio.h&gt;</p>
-            <p>typedef struct &lbrace;</p>
-            <p>&nbsp&nbsp&nbsp&nbsp;char name[10];</p>
-            <p>&nbsp&nbsp&nbsp&nbsp;char role[20];</p>
-            <p>&rbrace; Profile;</p>
-            <p>int main() &lbrace;</p>
-            <p>&nbsp&nbsp&nbsp&nbsp;Profile me = &lbrace;"WAFFLE","STUDENT @ NFUEE"&rbrace;</p>
-            <p>&nbsp&nbsp&nbsp&nbsp;printf("%s %s", me.name, me.role);</p>
-            <p>&nbsp&nbsp&nbsp&nbsp;return 0;</p>
-            <p>&rbrace;</p>
+        <div class="code-box corner-card">
+            <pre><code>{profileSnippet}</code></pre>
         </div>
     </div>
 </section>
 
 <style>
-    .left-up-decoration,
-    .right-up-decoration,
-    .left-down-decoration,
-    .right-down-decoration {
-        position: absolute;
-        width: 12px;
-        height: 12px;
-        pointer-events: none;
-        opacity: 0.55;
-        transition: opacity 0.3s ease;
-    }
-    .left-up-decoration {
-        top: 8px;
-        left: 8px;
-        border-left: 1.5px solid var(--accentMuted);
-        border-top: 1.5px solid var(--accentMuted);
-        border-top-left-radius: 6px;
-    }
-    .right-up-decoration {
-        top: 8px;
-        right: 8px;
-        border-right: 1.5px solid var(--accentMuted);
-        border-top: 1.5px solid var(--accentMuted);
-        border-top-right-radius: 6px;
-    }
-    .left-down-decoration {
-        bottom: 8px;
-        left: 8px;
-        border-left: 1.5px solid var(--accentMuted);
-        border-bottom: 1.5px solid var(--accentMuted);
-        border-bottom-left-radius: 6px;
-    }
-    .right-down-decoration {
-        bottom: 8px;
-        right: 8px;
-        border-right: 1.5px solid var(--accentMuted);
-        border-bottom: 1.5px solid var(--accentMuted);
-        border-bottom-right-radius: 6px;
-    }
-
     .profile {
+        --corner-inset: 8px;
+        --corner-opacity: 0.55;
         margin: auto;
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -124,7 +72,6 @@
         background: var(--surfaceColor);
         box-shadow: var(--shadowSm);
         transition:
-            transform 0.3s var(--easeOut),
             box-shadow 0.3s var(--easeOut),
             border-color 0.3s ease;
     }
@@ -134,24 +81,10 @@
         border-color: #cbd5e1;
         box-shadow: var(--shadowMd);
     }
-    .self:hover .left-up-decoration,
-    .self:hover .right-up-decoration,
-    .self:hover .left-down-decoration,
-    .self:hover .right-down-decoration,
-    .contact:hover .left-up-decoration,
-    .contact:hover .right-up-decoration,
-    .contact:hover .left-down-decoration,
-    .contact:hover .right-down-decoration,
-    .code-box:hover .left-up-decoration,
-    .code-box:hover .right-up-decoration,
-    .code-box:hover .left-down-decoration,
-    .code-box:hover .right-down-decoration {
-        opacity: 1;
-    }
     .self {
         overflow-wrap: break-word;
     }
-    .self h1 {
+    .self h2 {
         margin: 16px 0 0 0;
         color: var(--textPrimary);
         font-size: 1.65rem;
@@ -178,11 +111,9 @@
         transition:
             background-color 0.25s var(--easeOut),
             color 0.25s var(--easeOut),
-            border-color 0.25s var(--easeOut),
-            transform 0.2s var(--easeOut);
+            border-color 0.25s var(--easeOut);
     }
     .tag-box:hover {
-        cursor: pointer;
         background: var(--accentSoft);
         border-color: var(--accent);
         color: var(--accent);
@@ -202,13 +133,19 @@
         flex-direction: column;
         justify-content: center;
     }
-    .code-box p {
+    .code-box pre {
         margin: 0;
+        font-family: inherit;
+        white-space: pre-wrap;
+        word-break: break-word;
+    }
+    .code-box code {
+        font-family: inherit;
     }
     .contact {
         overflow-wrap: break-word;
     }
-    .contact h1 {
+    .contact h2 {
         margin: 0 0 16px 0;
         font-size: 1.35rem;
         font-weight: 800;
@@ -256,7 +193,7 @@
         border-radius: 50%;
         border: 4px solid #ffffff;
         box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
-        transition: transform 0.4s var(--easeOut), box-shadow 0.4s var(--easeOut);
+        transition: box-shadow 0.4s var(--easeOut);
     }
     .self:hover .avatar {
         box-shadow: 0 14px 30px rgba(37, 99, 235, 0.16);
@@ -293,8 +230,6 @@
         .code-box {
             font-size: 0.82rem;
             overflow-x: auto;
-            white-space: pre-wrap;
-            word-break: break-word;
         }
     }
 </style>

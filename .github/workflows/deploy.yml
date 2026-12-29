@@ -1,4 +1,4 @@
-name: site v1.01
+name: site v1.02
 
 on:
   push:
@@ -28,6 +28,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check types and Svelte diagnostics
+        run: npm run check
 
       - name: Build project
         env:

@@ -13,12 +13,12 @@
     <div class="marquee-track">
         <div class="content">
             {#each items as item}
-                <span>{@html item}</span>
+                <span>{item}</span>
             {/each}
         </div>
         <div class="content" aria-hidden="true">
             {#each items as item}
-                <span>{@html item}</span>
+                <span>{item}</span>
             {/each}
         </div>
     </div>
@@ -68,6 +68,11 @@
         }
         100% {
             transform: translateX(-50%);
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .marquee-track {
+            animation: none;
         }
     }
 </style>
