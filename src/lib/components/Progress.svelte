@@ -140,7 +140,7 @@
 
 			<dl class="doc-grid">
 				<div class="doc-cell">
-					<dt>狀態 STATUS</dt>
+					<dt>STATUS</dt>
 					<dd>
 						<span class="status-group">
 							<span class="status-dot" aria-hidden="true"></span>
@@ -149,11 +149,11 @@
 					</dd>
 				</div>
 				<div class="doc-cell">
-					<dt>完成項目 ITEMS</dt>
+					<dt>ITEMS</dt>
 					<dd class="mono-num">{activeItem.doneCount} / {activeItem.totalCount}</dd>
 				</div>
 				<div class="doc-cell doc-cell-wide">
-					<dt>總進度 PROGRESS</dt>
+					<dt>PROGRESS</dt>
 					<dd class="doc-progress-wrap">
 						<span class="doc-bar-track">
 							<span class="doc-bar-fill" style="width: {activeItem.progress}%;"></span>
@@ -163,15 +163,15 @@
 				</div>
 				{#if activeItem.description}
 					<div class="doc-cell doc-cell-full">
-						<dt>摘要 SUMMARY</dt>
+						<dt>SUMMARY</dt>
 						<dd class="doc-desc">{activeItem.description}</dd>
 					</div>
 				{/if}
 			</dl>
 
-			<section class="doc-body" aria-label="待完成事項">
+			<section class="doc-body" aria-label="Checklist">
 				<div class="doc-section-head">
-					<span class="doc-section-title">待完成事項 CHECKLIST</span>
+					<span class="doc-section-title">CHECKLIST</span>
 					<span class="doc-section-count">{activeItem.doneCount} / {activeItem.totalCount}</span>
 				</div>
 
@@ -192,7 +192,7 @@
 									{#if task.subtasks.length > 0}
 										<span class="task-fraction">{task.doneCount}/{task.totalCount}</span>
 									{:else}
-										<span class="task-state">{task.done ? '已完成' : '待處理'}</span>
+										<span class="task-state">{task.done ? 'DONE' : 'PENDING'}</span>
 									{/if}
 								</div>
 
@@ -208,7 +208,7 @@
 													{/if}
 												</span>
 												<span class="task-title">{sub.title}</span>
-												<span class="task-state">{sub.done ? '已完成' : '待處理'}</span>
+												<span class="task-state">{sub.done ? 'DONE' : 'PENDING'}</span>
 											</li>
 										{/each}
 									</ul>
@@ -217,7 +217,7 @@
 						{/each}
 					</ol>
 				{:else}
-					<p class="empty-tasks">尚未新增待完成事項</p>
+					<p class="empty-tasks">No checklist items yet.</p>
 				{/if}
 			</section>
 		</article>
