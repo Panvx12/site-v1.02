@@ -59,7 +59,7 @@
 									</svg>
 								</span>
 								<span class="name">{entry.name}</span>
-								<span class="folder-meta">{entry.count} 篇</span>
+								<span class="folder-meta">{entry.count} {entry.count === 1 ? 'post' : 'posts'}</span>
 								<span class="arrow" aria-hidden="true">→</span>
 							</a>
 						{:else}

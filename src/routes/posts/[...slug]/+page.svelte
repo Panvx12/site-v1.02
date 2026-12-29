@@ -206,7 +206,7 @@
 			<div class="folder-heading">
 				<h1>{data.seriesTitle || data.folderName}</h1>
 				<p class="folder-annotation">
-					// {data.hasSeriesConfig ? '系列講義' : '資料夾'} · 共 {(data.childFolders?.length || 0) + (data.childPosts?.length || 0)} 項
+					// {data.hasSeriesConfig ? 'Series' : 'Folder'} · {(data.childFolders?.length || 0) + (data.childPosts?.length || 0)} {(data.childFolders?.length || 0) + (data.childPosts?.length || 0) === 1 ? 'item' : 'items'}
 				</p>
 				{#if data.seriesDescription}
 					<p class="series-description">{data.seriesDescription}</p>
@@ -224,7 +224,7 @@
 									</svg>
 								</span>
 								<span class="item-title">{folder.name}</span>
-								<span class="item-meta">{folder.count} 篇 →</span>
+								<span class="item-meta">{folder.count} {folder.count === 1 ? 'post' : 'posts'} →</span>
 							</a>
 						</li>
 					{/each}
