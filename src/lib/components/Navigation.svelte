@@ -29,8 +29,8 @@
         align-items: center;
         gap: 1rem;
         background: rgba(255, 255, 255, 0.78);
-        backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
         box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
         overflow-wrap: break-word;
     }

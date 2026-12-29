@@ -372,8 +372,8 @@
 		justify-content: center;
 		padding: 24px;
 		background-color: rgba(15, 23, 42, 0.45);
-		backdrop-filter: blur(4px);
 		-webkit-backdrop-filter: blur(4px);
+		backdrop-filter: blur(4px);
 	}
 
 	.doc-sheet {

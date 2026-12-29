@@ -110,8 +110,8 @@
 		align-items: center;
 		justify-content: center;
 		background: rgba(248, 250, 252, 0.96);
-		backdrop-filter: blur(10px);
 		-webkit-backdrop-filter: blur(10px);
+		backdrop-filter: blur(10px);
 		opacity: 1;
 		transition: opacity 0.4s ease, visibility 0.4s ease;
 	}

@@ -32,8 +32,8 @@
         align-items: center;
         border-width: 0;
         background: rgba(255, 255, 255, 0.82);
-        backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
         white-space: nowrap;
         overflow: hidden;
     }
