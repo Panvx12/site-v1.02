@@ -204,6 +204,9 @@
 								draggable="false"
 								onload={updateOverflow}
 							/>
+							<span class="hover-overlay" aria-hidden="true">
+								<span class="hover-label">OPEN ARTWORK</span>
+							</span>
 						</div>
 					</button>
 				{/each}
@@ -354,8 +357,8 @@
 		min-width: 0;
 		margin: 0 0 16px 0;
 		padding: 0;
-		border: 1px solid var(--borderColor);
-		border-radius: var(--radiusLg);
+		border: 1px solid #000000;
+		border-radius: 0;
 		background-color: var(--surfaceColor);
 		box-shadow: var(--shadowSm);
 		overflow: hidden;
@@ -367,13 +370,10 @@
 		-webkit-touch-callout: none;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
-		transition:
-			box-shadow 0.3s var(--easeOut),
-			border-color 0.3s ease;
+		transition: box-shadow 0.3s var(--easeOut);
 	}
 
 	.gallery-card:hover {
-		border-color: #cbd5e1;
 		box-shadow: var(--shadowHover);
 	}
 
@@ -383,6 +383,7 @@
 	}
 
 	.image-frame {
+		position: relative;
 		overflow: hidden;
 	}
 
@@ -398,6 +399,41 @@
 		-webkit-user-drag: none;
 		-webkit-touch-callout: none;
 		-webkit-tap-highlight-color: transparent;
+	}
+
+	.hover-overlay {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 12px;
+		background: rgba(15, 23, 42, 0.22);
+		-webkit-backdrop-filter: blur(2.5px);
+		backdrop-filter: blur(2.5px);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.25s ease;
+	}
+
+	.hover-label {
+		color: #ffffff;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-align: center;
+		text-shadow: 0 1px 8px rgba(15, 23, 42, 0.6);
+		white-space: nowrap;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.gallery-card:hover .hover-overlay {
+			opacity: 1;
+		}
+	}
+
+	.gallery-card:focus-visible .hover-overlay {
+		opacity: 1;
 	}
 
 	.info-field {
