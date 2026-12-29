@@ -234,7 +234,7 @@
 	.progress-row-btn {
 		width: 100%;
 		display: grid;
-		grid-template-columns: auto minmax(140px, 1.1fr) minmax(140px, 1.5fr);
+		grid-template-columns: 128px minmax(140px, 1.1fr) minmax(140px, 1.5fr);
 		align-items: center;
 		gap: 12px;
 		padding: 12px 18px;
@@ -313,6 +313,7 @@
 	.badge {
 		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		font-size: 0.78rem;
 		padding: 3px 10px;
 		border-radius: 999px;
@@ -322,6 +323,10 @@
 		color: var(--accent);
 		white-space: nowrap;
 		flex-shrink: 0;
+	}
+
+	.progress-row-btn .badge {
+		min-width: 86px;
 	}
 
 	.status-dot {
