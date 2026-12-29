@@ -13,12 +13,12 @@
 </svelte:head>
 
 <div class="home-page">
-	<div class="hero-block" use:reveal={{ threshold: 0.15 }}>
+	<div class="hero-block" use:reveal>
 		<Banner />
 	</div>
 
 	<section class="content">
-		<div class="page-block" use:reveal={{ threshold: 0.15 }}>
+		<div class="page-block" use:reveal>
 			<div class="section-heading">
 				<h2>PROFILE</h2>
 				<p class="annotation"><span class="section-num">01</span> // 個人檔案</p>
@@ -26,7 +26,7 @@
 			<Profile />
 		</div>
 
-		<div class="page-block" use:reveal={{ threshold: 0.15 }}>
+		<div class="page-block" use:reveal>
 			<div class="section-heading">
 				<h2>GALLERY</h2>
 				<p class="annotation"><span class="section-num">02</span> // 作品集</p>
@@ -34,7 +34,7 @@
 			<Gallery preview={true} />
 		</div>
 
-		<div class="page-block" use:reveal={{ threshold: 0.15 }}>
+		<div class="page-block" use:reveal>
 			<div class="section-heading">
 				<h2>POSTS</h2>
 				<p class="annotation"><span class="section-num">03</span> // 各類文章</p>
@@ -42,7 +42,7 @@
 			<PostsList preview={true} />
 		</div>
 
-		<div class="page-block" use:reveal={{ threshold: 0.15 }}>
+		<div class="page-block" use:reveal>
 			<div class="section-heading">
 				<h2>IN PROGRESS</h2>
 				<p class="annotation"><span class="section-num">04</span> // 專案開發</p>

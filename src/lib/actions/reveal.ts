@@ -8,8 +8,8 @@ export interface RevealOptions {
 
 export const reveal: Action<HTMLElement, RevealOptions | undefined> = (node, options = {}) => {
 	let delay = options.delay ?? 0;
-	const threshold = options.threshold ?? 0.15;
-	const rootMargin = options.rootMargin ?? '-12% 0px -12% 0px';
+	const threshold = options.threshold ?? 0.02;
+	const rootMargin = options.rootMargin ?? '-2% 0px -2% 0px';
 
 	node.classList.add('reveal');
 
