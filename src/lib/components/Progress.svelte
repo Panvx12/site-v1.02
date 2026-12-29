@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getProgressProjects, type ProgressProject } from '#lib/utils/inProgress.ts';
+	import { portal } from '#lib/actions/portal.ts';
 
 	const projects = getProgressProjects();
 	let activeItem = $state<ProgressProject | null>(null);
@@ -21,23 +22,6 @@
 		if (toRestore && typeof toRestore.focus === 'function') {
 			queueMicrotask(() => toRestore.focus());
 		}
-	}
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		const prevOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
-
-		queueMicrotask(() => {
-			closeBtnEl?.focus();
-		});
-
-		return {
-			destroy() {
-				document.body.style.overflow = prevOverflow;
-				node.remove();
-			}
-		};
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -107,7 +91,7 @@
 
 {#if activeItem}
 	<div
-		use:portal
+		use:portal={{ onMount: () => closeBtnEl?.focus() }}
 		bind:this={dialogEl}
 		class="doc-backdrop"
 		role="dialog"

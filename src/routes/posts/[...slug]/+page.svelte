@@ -314,16 +314,16 @@
 					{/if}
 
 					{#if data.prevPost || data.nextPost}
-						<nav class="post-nav" aria-label="文章上下篇導覽">
+						<nav class="post-nav" aria-label="Post navigation">
 							{#if data.prevPost}
 								<a href={resolve('/posts/[...slug]', { slug: data.prevPost.slug })} class="post-nav-card prev">
-									<span class="nav-label">← 上一篇</span>
+									<span class="nav-label">← Previous</span>
 									<span class="nav-title">{data.prevPost.title}</span>
 								</a>
 							{/if}
 							{#if data.nextPost}
 								<a href={resolve('/posts/[...slug]', { slug: data.nextPost.slug })} class="post-nav-card next">
-									<span class="nav-label">下一篇 →</span>
+									<span class="nav-label">Next →</span>
 									<span class="nav-title">{data.nextPost.title}</span>
 								</a>
 							{/if}

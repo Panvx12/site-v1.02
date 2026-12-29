@@ -1,24 +1,32 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import Logo from '#lib/assets/logo.webp';
 	import bannerDesktop from '#lib/assets/banner-desktop.webp';
 	import bannerMobile from '#lib/assets/banner-mobile.webp';
 	import avatar from '#lib/assets/avatar.webp';
 
-	let progress = $state(0);
-	let hiding = $state(false);
-	let hidden = $state(false);
+	const homePath = resolve('/').replace(/\/$/, '') || '/';
+	const initialPath = page.url.pathname.replace(/\/$/, '') || '/';
+	const isHome = initialPath === homePath;
+
+	let progress = $state(isHome ? 0 : 100);
+	let hiding = $state(!isHome);
+	let hidden = $state(!isHome);
 
 	function preloadImage(src: string): Promise<void> {
-		return new Promise((resolve) => {
+		return new Promise((resolveImg) => {
 			const img = new Image();
-			img.onload = () => resolve();
-			img.onerror = () => resolve();
+			img.onload = () => resolveImg();
+			img.onerror = () => resolveImg();
 			img.src = src;
 		});
 	}
 
 	onMount(() => {
+		if (!isHome) return;
+
 		let cancelled = false;
 		const isMobile = window.matchMedia('(max-width: 768px)').matches;
 		const loaders: Array<() => Promise<unknown>> = [

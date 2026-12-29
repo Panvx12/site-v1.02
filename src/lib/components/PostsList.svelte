@@ -8,7 +8,7 @@
 
 	const posts: PostSummary[] = getAllPosts();
 
-	const allTags = $derived(Array.from(new Set(posts.flatMap((post) => post.tags))));
+	const allTags = Array.from(new Set(posts.flatMap((post) => post.tags)));
 
 	let selectedTag = $state<string | null>(null);
 
@@ -88,16 +88,20 @@
 				<p class="tag-heading">// TAGS</p>
 				<div class="tag-list">
 					<button
+						type="button"
 						class="tag-btn"
 						class:active={selectedTag === null}
+						aria-pressed={selectedTag === null}
 						onclick={() => (selectedTag = null)}
 					>
 						ALL ({posts.length})
 					</button>
-					{#each allTags as tag}
+					{#each allTags as tag (tag)}
 						<button
+							type="button"
 							class="tag-btn"
 							class:active={selectedTag === tag}
+							aria-pressed={selectedTag === tag}
 							onclick={() => (selectedTag = tag)}
 						>
 							{tag}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { parsePostDate } from '#lib/utils/posts.ts';
+	import { portal } from '#lib/actions/portal.ts';
 
 	let { preview = false }: { preview?: boolean } = $props();
 
@@ -92,23 +93,6 @@
 		if (toRestore && typeof toRestore.focus === 'function') {
 			queueMicrotask(() => toRestore.focus());
 		}
-	}
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		const prevOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
-
-		queueMicrotask(() => {
-			closeBtnEl?.focus();
-		});
-
-		return {
-			destroy() {
-				document.body.style.overflow = prevOverflow;
-				node.remove();
-			}
-		};
 	}
 
 	function handleKeydown(event: KeyboardEvent) {
@@ -226,7 +210,7 @@
 
 {#if activeItem}
 	<div
-		use:portal
+		use:portal={{ onMount: () => closeBtnEl?.focus() }}
 		bind:this={dialogEl}
 		class="lightbox-backdrop"
 		role="dialog"

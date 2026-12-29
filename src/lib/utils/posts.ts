@@ -105,7 +105,7 @@ export function groupFolderPosts<T extends PostSummary>(
 
 	const remaining = posts.filter((post) => !usedKeys.has(getSeriesItemKey(post.slug, folderPath)));
 	if (remaining.length > 0) {
-		result.push({ title: '其他文章', posts: remaining });
+		result.push({ title: 'Other Posts', posts: remaining });
 	}
 
 	return result;
@@ -128,20 +128,20 @@ let cachedPosts: PostSummary[] | null = null;
 export function getAllPosts(): PostSummary[] {
 	if (cachedPosts) return cachedPosts;
 
-	const postFiles = import.meta.glob('#lib/posts/**/*.md', { eager: true }) as Record<
-		string,
-		PostMetaModule
-	>;
+	const postMetaFiles = import.meta.glob('#lib/posts/**/*.md', {
+		eager: true,
+		import: 'metadata'
+	}) as Record<string, PostMetaModule['metadata']>;
 
-	cachedPosts = Object.entries(postFiles).map(([path, file]) => {
+	cachedPosts = Object.entries(postMetaFiles).map(([path, metadata]) => {
 		const slug = getPostSlug(path);
 		const pathSegments = slug.split('/');
 		return {
 			slug,
 			pathSegments,
-			title: file.metadata?.title || pathSegments[pathSegments.length - 1],
-			date: file.metadata?.date || '',
-			tags: file.metadata?.tags || []
+			title: metadata?.title || pathSegments[pathSegments.length - 1],
+			date: metadata?.date || '',
+			tags: metadata?.tags || []
 		};
 	});
 

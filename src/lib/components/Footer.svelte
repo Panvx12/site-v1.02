@@ -1,6 +1,6 @@
-<section class="footer">
-    <p>© 2027 WAFFLE / PANCAKE · ALL RIGHTS RESERVED · SITE v1.02</p>
-</section>
+<footer class="footer">
+    <p>© {new Date().getFullYear()} WAFFLE / PANCAKE · ALL RIGHTS RESERVED · SITE v1.02</p>
+</footer>
 
 <style>
     .footer {
