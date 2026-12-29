@@ -75,7 +75,21 @@
 			rafId = 0;
 			const rect = article.getBoundingClientRect();
 			const articleTop = rect.top + window.scrollY;
-			const totalScrollable = Math.max(article.scrollHeight - window.innerHeight * 0.65, 1);
+			const maxScrollY = Math.max(
+				document.documentElement.scrollHeight - window.innerHeight,
+				0
+			);
+			const endScrollY = Math.min(
+				Math.max(articleTop + article.scrollHeight - window.innerHeight, articleTop),
+				maxScrollY
+			);
+			const totalScrollable = endScrollY - articleTop;
+
+			if (maxScrollY <= 0 || totalScrollable <= 0 || window.scrollY >= maxScrollY - 2) {
+				readProgress = 100;
+				return;
+			}
+
 			const scrolled = window.scrollY - articleTop;
 			readProgress = Math.min(100, Math.max(0, (scrolled / totalScrollable) * 100));
 		};
