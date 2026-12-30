@@ -218,11 +218,7 @@
 					{#each data.childFolders || [] as folder (folder.path)}
 						<li>
 							<a href={resolve('/posts/[...slug]', { slug: folder.path })} class="folder-item-link">
-								<span class="item-icon" aria-hidden="true">
-									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-									</svg>
-								</span>
+								<span class="entry-tag dir" aria-hidden="true">DIR</span>
 								<span class="item-title">{folder.name}</span>
 								<span class="item-meta">{folder.count} {folder.count === 1 ? 'post' : 'posts'} →</span>
 							</a>
@@ -242,14 +238,7 @@
 								{#each group.posts as post (post.slug)}
 									<li>
 										<a href={resolve('/posts/[...slug]', { slug: post.slug })} class="folder-item-link">
-											<span class="item-icon" aria-hidden="true">
-												<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-													<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-													<polyline points="14 2 14 8 20 8" />
-													<line x1="16" y1="13" x2="8" y2="13" />
-													<line x1="16" y1="17" x2="8" y2="17" />
-												</svg>
-											</span>
+											<span class="entry-tag" aria-hidden="true">MD</span>
 											<span class="item-title">{post.title}</span>
 											{#if post.date}
 												<span class="item-meta">{post.date}</span>
@@ -266,14 +255,7 @@
 					{#each data.childPosts || [] as post (post.slug)}
 						<li>
 							<a href={resolve('/posts/[...slug]', { slug: post.slug })} class="folder-item-link">
-								<span class="item-icon" aria-hidden="true">
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-										<polyline points="14 2 14 8 20 8" />
-										<line x1="16" y1="13" x2="8" y2="13" />
-										<line x1="16" y1="17" x2="8" y2="17" />
-									</svg>
-								</span>
+								<span class="entry-tag" aria-hidden="true">MD</span>
 								<span class="item-title">{post.title}</span>
 								{#if post.date}
 									<span class="item-meta">{post.date}</span>
@@ -1023,7 +1005,7 @@
 	.folder-item-link {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 		padding: 11px 14px;
 		border-radius: var(--radiusSm);
 		text-decoration: none;
@@ -1037,16 +1019,10 @@
 		background: var(--accentSoft);
 		color: var(--accent);
 	}
-	.item-icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		color: var(--silver);
-		transition: color 0.2s ease;
-	}
-	.folder-item-link:hover .item-icon {
-		color: var(--accent);
+	.folder-item-link:hover :global(.entry-tag) {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: #ffffff;
 	}
 	.item-title {
 		min-width: 0;

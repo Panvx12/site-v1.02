@@ -485,7 +485,7 @@
 		position: relative;
 		width: min(1040px, 100%);
 		max-height: 90vh;
-		border-radius: var(--radiusLg);
+		border-radius: 0;
 		border: 1px solid var(--borderColor);
 		background-color: var(--surfaceColor);
 		box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);

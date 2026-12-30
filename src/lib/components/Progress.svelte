@@ -7,6 +7,88 @@
 	let lastFocusedEl: HTMLElement | null = null;
 	let dialogEl = $state<HTMLDivElement | null>(null);
 	let closeBtnEl = $state<HTMLButtonElement | null>(null);
+	let sectionEl = $state<HTMLElement | null>(null);
+	let barsVisible = $state(false);
+	let displayValues = $state<number[]>(projects.map(() => 0));
+
+	$effect(() => {
+		const el = sectionEl;
+		if (!el) return;
+
+		const prefersReduced =
+			typeof window !== 'undefined' &&
+			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+			barsVisible = true;
+			displayValues = projects.map((p) => p.progress);
+			return;
+		}
+
+		let rafId = 0;
+		const duration = 2000;
+		const stagger = 200;
+
+		const stopAnimation = () => {
+			if (rafId) {
+				window.cancelAnimationFrame(rafId);
+				rafId = 0;
+			}
+		};
+
+		const startCountUp = () => {
+			stopAnimation();
+			displayValues = projects.map(() => 0);
+			const startTime = performance.now();
+
+			const tick = (now: number) => {
+				let allDone = true;
+				displayValues = projects.map((project, index) => {
+					const elapsed = now - startTime - index * stagger;
+					if (elapsed <= 0) {
+						allDone = false;
+						return 0;
+					}
+					const t = Math.min(1, elapsed / duration);
+					if (t < 1) allDone = false;
+					const eased = 1 - Math.pow(1 - t, 3);
+					return project.progress * eased;
+				});
+
+				if (!allDone) {
+					rafId = window.requestAnimationFrame(tick);
+				} else {
+					rafId = 0;
+				}
+			};
+
+			rafId = window.requestAnimationFrame(tick);
+		};
+
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						if (!barsVisible) {
+							barsVisible = true;
+							startCountUp();
+						}
+					} else {
+						stopAnimation();
+						barsVisible = false;
+						displayValues = projects.map(() => 0);
+					}
+				}
+			},
+			{ threshold: 0.1 }
+		);
+
+		observer.observe(el);
+		return () => {
+			stopAnimation();
+			observer.disconnect();
+		};
+	});
 
 	function openItem(item: ProgressProject, event?: MouseEvent) {
 		lastFocusedEl =
@@ -63,8 +145,8 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<section class="progress-section" aria-label="專案開發進度">
-	{#each projects as item (item.id)}
+<section bind:this={sectionEl} class="progress-section" aria-label="專案開發進度">
+	{#each projects as item, index (item.id)}
 		<button
 			type="button"
 			class="progress-row-btn"
@@ -81,9 +163,9 @@
 
 			<span class="progress-meter" aria-label={`進度 ${item.progress}%`}>
 				<span class="progress-bar-container">
-					<span class="progress-bar" style="width: {item.progress}%;"></span>
+					<span class="progress-bar" style="width: {displayValues[index]}%;"></span>
 				</span>
-				<span class="progress-value">{item.progress}%</span>
+				<span class="progress-value">{Math.round(displayValues[index])}%</span>
 			</span>
 		</button>
 	{/each}
@@ -272,7 +354,6 @@
 		height: 100%;
 		background-color: var(--accent);
 		border-radius: 999px;
-		transition: width 0.5s var(--easeOut);
 	}
 
 	.progress-value {

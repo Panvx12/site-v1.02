@@ -24,7 +24,7 @@
 
 	const visibleEntries = $derived.by((): ListEntry[] => {
 		const folders = new Map<string, FolderEntry>();
-		const rootPosts: PostEntry[] = [];
+		const combined: ListEntry[] = [];
 
 		for (const post of filteredPosts) {
 			if (post.pathSegments.length > 1) {
@@ -33,14 +33,20 @@
 				if (existing) {
 					existing.count += 1;
 				} else {
-					folders.set(folderName, { kind: 'folder', path: folderName, name: folderName, count: 1 });
+					const folderEntry: FolderEntry = {
+						kind: 'folder',
+						path: folderName,
+						name: folderName,
+						count: 1
+					};
+					folders.set(folderName, folderEntry);
+					combined.push(folderEntry);
 				}
 			} else {
-				rootPosts.push({ kind: 'post', post });
+				combined.push({ kind: 'post', post });
 			}
 		}
 
-		const combined: ListEntry[] = [...folders.values(), ...rootPosts];
 		return preview ? combined.slice(0, PREVIEW_LIMIT) : combined;
 	});
 </script>
@@ -53,25 +59,14 @@
 					<li class="tree-item">
 						{#if entry.kind === 'folder'}
 							<a href={resolve('/posts/[...slug]', { slug: entry.path })} class="folder-header">
-								<span class="icon" aria-hidden="true">
-									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
-									</svg>
-								</span>
+								<span class="entry-tag dir" aria-hidden="true">DIR</span>
 								<span class="name">{entry.name}</span>
 								<span class="folder-meta">{entry.count} {entry.count === 1 ? 'post' : 'posts'}</span>
 								<span class="arrow" aria-hidden="true">→</span>
 							</a>
 						{:else}
 							<a href={resolve('/posts/[...slug]', { slug: entry.post.slug })} class="file-link">
-								<span class="icon" aria-hidden="true">
-									<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-										<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-										<polyline points="14 2 14 8 20 8" />
-										<line x1="16" y1="13" x2="8" y2="13" />
-										<line x1="16" y1="17" x2="8" y2="17" />
-									</svg>
-								</span>
+								<span class="entry-tag" aria-hidden="true">MD</span>
 								<span class="name">{entry.post.title}</span>
 								{#if entry.post.date}
 									<span class="date">{entry.post.date}</span>
@@ -239,7 +234,7 @@
 		display: flex;
 		align-items: center;
 		width: 100%;
-		gap: 8px;
+		gap: 12px;
 		padding: 10px 12px;
 		border-radius: var(--radiusSm);
 		text-decoration: none;
@@ -264,17 +259,11 @@
 		flex-shrink: 0;
 	}
 
-	.icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		color: var(--silver);
-		transition: color 0.2s ease;
-	}
-	.folder-header:hover .icon,
-	.file-link:hover .icon {
-		color: var(--accent);
+	.folder-header:hover :global(.entry-tag),
+	.file-link:hover :global(.entry-tag) {
+		background-color: var(--accent);
+		border-color: var(--accent);
+		color: #ffffff;
 	}
 
 	.arrow {
@@ -290,8 +279,8 @@
 	.file-link {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		padding: 9px 12px;
+		gap: 12px;
+		padding: 10px 12px;
 		border-radius: var(--radiusSm);
 		color: var(--textSecondary);
 		text-decoration: none;

@@ -5,6 +5,7 @@ import {
 	getPostSlug,
 	getSeriesConfig,
 	groupFolderPosts,
+	parsePostDate,
 	sortPosts
 } from '#lib/utils/posts.ts';
 
@@ -120,11 +121,18 @@ export async function load({ params }) {
 			}
 		}
 
-		const childFolders = Array.from(childFolderSet).map((path) => {
-			const segs = path.split('/');
-			const count = sortedPosts.filter((p) => p.slug.startsWith(`${path}/`)).length;
-			return { path, name: segs[segs.length - 1], count };
-		});
+		const childFolders = Array.from(childFolderSet)
+			.map((path) => {
+				const segs = path.split('/');
+				const folderPosts = sortedPosts.filter((p) => p.slug.startsWith(`${path}/`));
+				const latestDate = folderPosts.reduce((max, p) => Math.max(max, parsePostDate(p.date)), 0);
+				return { path, name: segs[segs.length - 1], count: folderPosts.length, latestDate };
+			})
+			.sort((a, b) => {
+				if (b.latestDate !== a.latestDate) return b.latestDate - a.latestDate;
+				return a.name.localeCompare(b.name, 'zh-Hant', { numeric: true });
+			})
+			.map(({ path, name, count }) => ({ path, name, count }));
 
 		const childPosts = sortedPosts.filter(
 			(item) =>
